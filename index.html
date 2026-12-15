@@ -1,137 +1,72 @@
-<html lang="ms"><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }</style><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kehadiran Pekerja - mzz32</title>
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kehadiran Pekerja - Online Time</title>
 <style>
-*{box-sizing:border-box} body{font-family:-apple-system,Arial,sans-serif;margin:0;background:#f6f6f6;color:#111}
-.top{background:#111;color:#fff;padding:16px} .top h1{margin:0;font-size:22px} .top p{margin:6px 0 0;color:#bbb;font-size:13px}
-.wrap{max-width:720px;margin:auto;padding:14px}
-.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.row{display:flex;gap:8px;flex-wrap:wrap} input{flex:1;min-width:140px;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:16px}
-button{padding:12px 16px;border:0;border-radius:10px;background:#111;color:#fff;font-size:15px}
-button.green{background:#16a34a} button.red{background:#dc2626} button.grey{background:#eee;color:#111}
-table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #eee;font-size:15px}
-.pill{padding:5px 10px;border-radius:20px;font-weight:700;font-size:13px} .live{background:#dcfce7;color:#166534} .off{background:#f3f4f6;color:#666}
-.mono{font-family:monospace;font-size:12px;color:#555} .small{font-size:12px;color:#666}
-.log{font-size:13px;line-height:1.6;max-height:220px;overflow:auto}
-.flex{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.badge{font-size:12px;background:#111;color:#fff;padding:4px 8px;border-radius:20px}
+*{box-sizing:border-box}body{font-family:-apple-system,Arial,sans-serif;margin:0;background:#f2f2f5}
+.top{background:#111;color:#fff;padding:20px 16px}.top h1{margin:0;font-size:24px}.top p{margin:6px 0 0;color:#aaa;font-size:13px}
+.wrap{max-width:720px;margin:auto;padding:14px}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.row{display:flex;gap:10px;align-items:center}.ava{width:52px;height:52px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}.ava.live{background:#16a34a}
+.info{flex:1}.info b{font-size:18px}.info .ip{font-size:12px;color:#888}.dot{width:12px;height:12px;border-radius:50%;background:#22c55e;animation:pulse 1.5s infinite}.dot.off{background:#ccc;animation:none}@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.total{font-size:22px;font-weight:800;text-align:right}.lbl{font-size:11px;color:#888;text-align:right}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #eee;font-size:14px}
+button{padding:12px 16px;border:0;border-radius:12px;background:#111;color:#fff;font-size:14px}.small{font-size:12px;color:#666;line-height:1.6}
+.bar{height:8px;background:#eee;border-radius:10px;overflow:hidden;margin-top:6px}.fill{height:100%;background:#16a34a}
 </style></head><body>
-<div class="top"><h1>Kehadiran Pekerja - mzz32</h1><p id="topInfo">WiFi: MZZ 2.4G@unifi • Auto refresh 10 saat</p></div>
+<div class="top"><h1>Kehadiran Pekerja</h1><p id="topInfo">Online time setiap hari &bull; Baca dari Supabase</p></div>
 <div class="wrap">
-<div class="card">
-<div class="flex"><b>Sambung ke mzz32</b><span id="conn" class="badge">Tak dapat sambung - check IP &amp; WiFi sama</span></div>
-<div class="row" style="margin-top:10px"><input id="ipInput" value="192.168.0.9" placeholder="IP mzz32 - contoh 192.168.0.9"><button class="green" onclick="saveIP()">Simpan IP</button><button onclick="checkNow()">Check Sekarang</button></div>
-<p class="small">IP ni tengok kat Serial Monitor lepas ESP32 restart, atau kat page mzz32 tu. Buka app ni masa phone / laptop sambung WiFi yang sama dengan mzz32.</p>
-</div>
-
-<div class="card">
-<div class="flex"><b>Siapa LIVE sekarang</b><span id="liveCount" class="badge">0 LIVE</span></div>
-<table><thead><tr><th>Nama</th><th>Status</th><th>Masuk</th><th>Keluar</th><th>Total Hari Ni</th></tr></thead><tbody id="tbody"><tr><td colspan="5" class="small">Belum ada data - tekan Check Sekarang</td></tr></tbody></table>
-<div class="row" style="margin-top:10px"><button class="grey" onclick="testMasuk()">Test: Zuki Masuk</button><button class="grey" onclick="exportCSV()">Export CSV</button><button class="red" onclick="clearToday()">Padam Log Hari Ni</button></div>
-</div>
-
-<div class="card"><b>Log Hari Ni</b><div id="log" class="log">Belum ada log.</div></div>
-
-<div class="card">
-<b>Cara guna</b>
-<p class="small" style="line-height:1.7">
-1. Upload kod <b>mzz32</b> sekali je kat ESP32.<br>
-2. Buka <b>http://192.168.0.9</b> → <b>+ Tambah Nama</b> untuk tambah pekerja, <b>Tukar MAC</b> untuk tukar MAC Zuki jadi <b>56:9D:1F:37:90:97</b>, <b>Tukar WiFi</b> untuk tukar WiFi.<br>
-3. App ni baca <b>/status</b> dari mzz32 tiap 10 saat, rekod Masuk / Keluar sendiri. Grace 5 minit — kalau hilang 5 minit baru kira Keluar.<br>
-4. Test manual: buka <b>http://IP-mzz32/masuk?nama=Zuki</b> — patut jadi LIVE.
-</p>
-</div>
+<div class="card"><b>Siapa LIVE sekarang</b><div id="liveList" style="margin-top:12px">Loading...</div></div>
+<div class="card"><b>Online Time - Hari Ni (<span id="todayDate"></span>)</b><div id="todayTable" style="margin-top:10px">Loading...</div><button onclick="exportCSV()" style="margin-top:10px">Export CSV Hari Ni</button></div>
+<div class="card"><b>Sejarah 7 Hari Lepas</b><div id="history" style="margin-top:10px">Loading...</div></div>
+<div class="card"><p class="small">Cara kira: ESP32 (sensor) ping IP tiap 10 saat, push LIVE/OFF ke Supabase. App ni baca Supabase tiap 10 saat, kalau LIVE dia tambah masa, kalau OFF dia stop. Masuk balik = kira balik, total hari ni tambah. ESP32 tak simpan sejarah, app ni yang simpan kat browser kau.</p></div>
 </div>
 <script>
-let ip = localStorage.getItem('mzz32_ip') || '192.168.0.9';
-document.getElementById('ipInput').value = ip;
-let state = {}; // nama -> {live, masuk, keluar, totalMs, lastSeen}
-let todayKey = new Date().toDateString();
-function loadState(){
-  try{ let s = JSON.parse(localStorage.getItem('mzz32_state')||'{}'); if(s.date===todayKey) state=s.data||{}; else state={}; }catch(e){ state={}; }
-  renderLog();
-}
-function saveState(){
-  localStorage.setItem('mzz32_state', JSON.stringify({date:todayKey, data:state}));
-}
-function fmtTime(d){ if(!d) return '-'; let t=new Date(d); return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'); }
-function fmtDur(ms){ if(!ms) return '0j 0m'; let m=Math.floor(ms/60000); return Math.floor(m/60)+'j '+(m%60)+'m'; }
-function addLog(txt){
-  let logs = JSON.parse(localStorage.getItem('mzz32_log')||'[]');
-  logs.unshift(fmtTime(Date.now())+' - '+txt);
-  logs = logs.slice(0,100);
-  localStorage.setItem('mzz32_log', JSON.stringify(logs));
-  renderLog();
-}
-function renderLog(){
-  let logs = JSON.parse(localStorage.getItem('mzz32_log')||'[]');
-  document.getElementById('log').innerHTML = logs.length? logs.join('<br>') : 'Belum ada log.';
-}
-async function checkNow(){
-  let url = 'http://'+ip+'/status';
-  document.getElementById('conn').textContent = 'Checking...';
+const SUPABASE_URL = "https://jqafaqviyhxfuresftfa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jaZq1UrO0ptvK8370IZGiA_t4BBc5Zj";
+let state = {};
+let today = new Date().toDateString();
+function loadState(){ try{ let s=JSON.parse(localStorage.getItem('kehadiran_state')||'{}'); if(s.date===today) state=s.data||{}; else { saveHistory(s); state={}; } }catch(e){ state={}; } }
+function saveState(){ localStorage.setItem('kehadiran_state', JSON.stringify({date:today, data:[STRIPPED] }
+function saveHistory(old){ if(!old||!old.data) return; let h=JSON.parse(localStorage.getItem('kehadiran_history')||'[]'); Object.keys(old.data).forEach(n=>{ let s=old.data[n]; let tot=s.totalMs + (s.live&&s.masuk?(Date.now()-s.masuk):0); h.push({date:old.date, nama:n, totalMs:tot}); }); localStorage.setItem('kehadiran_history', JSON.stringify(h.slice(-200))); }
+function fmtDur(ms){ let m=Math.floor(ms/60000); return Math.floor(m/60)+"j "+(m%60)+"m"; }
+function fmtTime(t){ if(!t) return "-"; let d=new Date(t); return String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0'); }
+async function check(){
   try{
-    let r = await fetch(url, {cache:'no-store'});
-    let j = await r.json();
-    document.getElementById('conn').textContent = 'Sambung ✓ '+j.ip;
-    document.getElementById('topInfo').textContent = 'WiFi: '+j.wifi+' • IP: '+j.ip+' • Auto refresh 10 saat';
+    let r = await fetch(SUPABASE_URL+"/rest/v1/kehadiran_live?select=*", {headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY}});
+    let rows = await r.json();
     let liveN=0;
-    j.pekerja.forEach(p=>{
-      if(!state[p.nama]) state[p.nama]={live:false,masuk:null,keluar:null,totalMs:0};
-      let s = state[p.nama];
-      if(p.live && !s.live){
-        s.live=true; s.masuk=Date.now(); s.keluar=null;
-        addLog(p.nama+' MASUK');
-      } else if(!p.live && s.live){
-        s.live=false; s.keluar=Date.now(); if(s.masuk) s.totalMs += (s.keluar - s.masuk);
-        addLog(p.nama+' KELUAR - total '+fmtDur(s.totalMs));
-      }
+    rows.forEach(p=>{
+      if(!state[p.nama]) state[p.nama]={live:false,masuk:null,totalMs:0,ip:p.ip};
+      let s=state[p.nama]; s.ip=p.ip;
+      if(p.live && !s.live){ s.live=true; s.masuk=Date.now(); }
+      else if(!p.live && s.live){ s.live=false; if(s.masuk) s.totalMs+=(Date.now()-s.masuk); s.masuk=null; }
       if(p.live) liveN++;
     });
-    saveState(); renderTable();
-    document.getElementById('liveCount').textContent = liveN+' LIVE';
-  }catch(e){
-    document.getElementById('conn').textContent = 'Tak dapat sambung - check IP & WiFi sama';
-  }
+    saveState(); render(liveN, rows);
+    document.getElementById('topInfo').textContent = "Online time setiap hari • "+liveN+" LIVE • Update "+new Date().toLocaleTimeString();
+  }catch(e){ document.getElementById('liveList').innerHTML="Tak dapat baca Supabase - check URL / Key"; }
 }
-function renderTable(){
-  let tb = document.getElementById('tbody'); tb.innerHTML='';
-  Object.keys(state).forEach(nama=>{
-    let s=state[nama];
-    let total = s.totalMs + (s.live && s.masuk ? (Date.now()-s.masuk):0);
-    tb.innerHTML += '<tr><td><b>'+nama+'</b></td><td><span class="pill '+(s.live?'live':'off')+'">'+(s.live?'● LIVE':'○ OFF')+'</span></td><td>'+fmtTime(s.masuk)+'</td><td>'+(s.live?'—':fmtTime(s.keluar))+'</td><td>'+fmtDur(total)+'</td></tr>';
+function render(liveN, rows){
+  let html="";
+  rows.forEach(p=>{
+    let s=state[p.nama]; let tot=s.totalMs + (s.live&&s.masuk?(Date.now()-s.masuk):0);
+    let pct=Math.min(100, Math.round(tot/(8*3600000)*100));
+    html+="<div class='row' style='margin-bottom:12px'><div class='ava "+(p.live?"live":"")+"'>"+p.nama.charAt(0)+"</div><div class='info'><b>"+p.nama+"</b><br><span class='ip'>"+p.ip+" • Masuk "+fmtTime(s.masuk)+"</span><div class='bar'><div class='fill' style='width:"+pct+"%'></div></div></div><div><div style='display:flex;gap:6px;align-items:center;justify-content:flex-end'><div class='dot "+(p.live?"":"off")+"'></div><b style='color:"+(p.live?"#16a34a":"#888")+"'>"+(p.live?"LIVE":"OFF")+"</b></div><div class='total'>"+fmtDur(tot)+"</div><div class='lbl'>Hari Ni</div></div></div>";
   });
-  if(!Object.keys(state).length) tb.innerHTML='<tr><td colspan="5" class="small">Belum ada data - tekan Check Sekarang</td></tr>';
+  document.getElementById('liveList').innerHTML=html;
+  let th="<table><tr><th>Nama</th><th>Masuk</th><th>Status</th><th>Online Time Hari Ni</th></tr>";
+  rows.forEach(p=>{ let s=state[p.nama]; let tot=s.totalMs + (s.live&&s.masuk?(Date.now()-s.masuk):0); th+="<tr><td><b>"+p.nama+"</b></td><td>"+fmtTime(s.masuk)+"</td><td>"+(p.live?"LIVE":"OFF")+"</td><td><b>"+fmtDur(tot)+"</b></td></tr>"; });
+  th+="</table>"; document.getElementById('todayTable').innerHTML=th;
+  let h=JSON.parse(localStorage.getItem('kehadiran_history')||'[]');
+  let hh="<table><tr><th>Tarikh</th><th>Nama</th><th>Online Time</th></tr>";
+  h.slice(-20).reverse().forEach(x=>{ hh+="<tr><td>"+x.date+"</td><td>"+x.nama+"</td><td>"+fmtDur(x.totalMs)+"</td></tr>"; });
+  hh+="</table>"; if(!h.length) hh="Belum ada sejarah - esok baru ada.";
+  document.getElementById('history').innerHTML=hh;
 }
-function saveIP(){ ip=document.getElementById('ipInput').value.trim(); localStorage.setItem('mzz32_ip', ip); checkNow(); }
-function testMasuk(){ fetch('http://'+ip+'/masuk?nama=Zuki').then(()=>checkNow()).catch(()=>alert('Tak dapat sambung ke '+ip)); }
 function exportCSV(){
-  let csv='Nama,Masuk,Keluar,Total (minit),Tarikh\n';
-  Object.keys(state).forEach(n=>{ let s=state[n]; csv+=n+','+fmtTime(s.masuk)+','+fmtTime(s.keluar)+','+Math.round(((s.totalMs+(s.live&&s.masuk?(Date.now()-s.masuk):0))/60000))+','+todayKey+'\n'; });
-  let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='kehadiran-'+todayKey+'.csv'; a.click();
+  let csv="Nama,Masuk,Online Time (minit),Tarikh\n";
+  Object.keys(state).forEach(n=>{ let s=state[n]; let tot=s.totalMs + (s.live&&s.masuk?(Date.now()-s.masuk):0); csv+=n+","+fmtTime(s.masuk)+","+Math.round(tot/60000)+","+today+"\n"; });
+  let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='kehadiran-'+today+'.csv'; a.click();
 }
-function clearToday(){ if(confirm('Padam log hari ni?')){ state={}; localStorage.removeItem('mzz32_log'); saveState(); renderTable(); renderLog(); } }
-loadState(); renderTable(); checkNow(); setInterval(checkNow, 10000);
-</script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
-</body></html>
+document.getElementById('todayDate').textContent=today;
+loadState(); check(); setInterval(check, 10000);
+</script></body></html>
